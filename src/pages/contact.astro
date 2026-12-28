@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import contactForm from '../configs/contact-form.json';
 ---
 
 <Layout>
@@ -9,68 +8,6 @@ import contactForm from '../configs/contact-form.json';
     <p>東京で活動中のイラストレーター／プログラマーです。</p>
 
     <h2>Contact</h2>
-    <form class="contact-form grid-d-3" method="post">
-      {contactForm.items.map((field) => {
-        const multiline = field.type === 'PARAGRAPH_TEXT';
-        const id = `field-${field.id}`;
-        return (
-          <div class:list={['form-field', { 'col-d-3': multiline }]}>
-            {multiline ? (
-              <textarea id={id} placeholder=" " required={field.required}></textarea>
-            ) : (
-              <input
-                type={/mail/i.test(field.title) ? 'email' : 'text'}
-                id={id}
-                placeholder=" "
-                required={field.required}
-              />
-            )}
-            <label class="label" for={id}>{field.title}{field.required && '(*)'}</label>
-          </div>
-        );
-      })}
-      <div class="form-buttons col-d-3">
-        <input type="submit" value="Send Message" />
-      </div>
-    </form>
+    <p>現在、フォームからのお問い合わせは受け付けておりません。</p>
   </article>
 </Layout>
-
-<script>
-  import contactForm from '../configs/contact-form.json';
-
-  const endpoint = 'https://script.google.com/macros/s/AKfycbxw9sD7LLXGzrr2-PdVcAeWzR_hLmg-rEYDOeBrO6OnbugUA6HB/exec';
-  const form = document.querySelector<HTMLFormElement>('.contact-form')!;
-  const submit = form.querySelector<HTMLInputElement>('input[type="submit"]')!;
-  const edited = new Set<EventTarget>();
-  form.addEventListener('input', (event) => {
-    if (event.target) edited.add(event.target);
-  });
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    if (submit.disabled) return;
-    submit.disabled = true;
-    try {
-      const items = contactForm.items.map(({ id }) => {
-        const field = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#field-${id}`)!;
-        // 未入力の任意欄は value を省略し、入力後に消した欄は空文字を送る。
-        return { id, value: field.value || edited.has(field) ? field.value : undefined };
-      });
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8', Accept: 'application/json' },
-        body: JSON.stringify({ id: contactForm.id, items }),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const result = await response.json();
-      if (result.status > 0) throw new Error(result.data?.message);
-      alert('送信しました。');
-    } catch (error) {
-      alert('送信に失敗しました。');
-      console.error(error);
-    } finally {
-      submit.disabled = false;
-    }
-  });
-</script>

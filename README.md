@@ -20,13 +20,13 @@ npm test
 ```
 
 ビルド時に型チェックを行う。テストは dist を 127.0.0.1:4321 で配信し、外部通信をモックする。
-手動確認は `npm run preview`。開発・プレビュー画面のフォームは本番送信先につながる。
+手動確認は `npm run preview`。
 
 ## 更新箇所
 
 - 共通ナビ・メタ情報は `src/layouts/Layout.astro`、スタイルは `src/assets/main.css`。
 - Top は `src/pages/index.astro`。作品順とメイン画像は Cloudinary の raw/upload/artworks.json に従う。更新後は新しいブラウザセッションで確認する。画像サイズは `src/configs/cloudinary.json`、読み込みと拡大操作は `src/gallery.ts`。
-- Contact は `src/pages/contact.astro`。フォームの項目と ID は `src/configs/contact-form.json`。Google Apps Script 側と対応させる。
+- Contact は `src/pages/contact.astro`。問い合わせ受付は一時停止中。紹介文と停止案内のみを掲載する。
 
 ## 公開
 

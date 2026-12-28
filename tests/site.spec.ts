@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import form from "../src/configs/contact-form.json" with { type: "json" };
 
 test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
@@ -9,7 +8,7 @@ const manifest = {
 };
 
 test.beforeEach(async ({ page, baseURL }) => {
-  // モックに該当しない外部通信も遮断し、問い合わせの実送信を防ぐ。
+  // モックに該当しない外部通信も遮断する。
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.origin === new URL(baseURL!).origin) return route.continue();
@@ -48,7 +47,7 @@ test("作品の表示順、画面幅ごとの列数、セッション内の再�
     ).toBe(columns);
   }
   await page.getByRole("link", { name: "Contact" }).click();
-  await expect(page.locator(".contact-form")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
   await page.getByRole("link", { name: "Top" }).click();
   await expect(thumbnails).toHaveCount(2);
   expect(requests).toBe(1);
@@ -80,31 +79,9 @@ test("プレビューを左右にスワイプし、両端で止めて閉じる",
   await expect(preview).toBeHidden();
 });
 
-for (const [status, message] of [[0, "送信しました。"], [1, "送信に失敗しました。"]] as const) {
-  test(`Contact 直アクセスと送信結果「${message}」`, async ({ page }) => {
-    const payloads: unknown[] = [];
-    await page.route("https://script.google.com/macros/s/*/exec", (route) => {
-      const request = route.request();
-      if (request.method() === "POST") payloads.push(request.postDataJSON());
-      return route.fulfill({ json: { status } });
-    });
-    await page.goto("/contact");
-    const values = ["山田", "test@example.com", status === 0 ? undefined : "studio", "お問い合わせ"];
-    for (const [index, field] of form.items.entries()) {
-      const input = page.getByLabel(field.title + (field.required ? "(*)" : ""), { exact: true });
-      await expect(input).toHaveJSProperty("required", field.required);
-      const value = values[index];
-      if (value !== undefined) await input.fill(value);
-    }
-    const dialog = page.waitForEvent("dialog").then(async (dialog) => {
-      await dialog.accept();
-      return dialog.message();
-    });
-    await page.getByRole("button", { name: "Send Message" }).click();
-    expect(await dialog).toBe(message);
-    expect(payloads).toStrictEqual([{
-      id: form.id,
-      items: form.items.map(({ id }, i) => values[i] === undefined ? { id } : { id, value: values[i] }),
-    }]);
-  });
-}
+test("Contact には受付停止の案内を表示し、入力欄と送信処理を配信しない", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page.getByText("現在、フォームからのお問い合わせは受け付けておりません。")).toBeVisible();
+  await expect(page.locator("form, input, textarea")).toHaveCount(0);
+  expect(await page.content()).not.toContain("script.google.com");
+});
