@@ -1,78 +1,34 @@
-# studio4096 Web Site
+# studio4096
 
+Astro で Top と Contact の静的 HTML を生成する。動的処理はブラウザの TypeScript で行う。
 
-## Recommended IDE Setup
+## 開発
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.vscode-typescript-vue-plugin).
-
-## Type Support for `.vue` Imports in TS
-
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=johnsoncodehk.vscode-typescript-vue-plugin) to make the TypeScript language service aware of `.vue` types.
-
-If the standalone TypeScript plugin doesn't feel fast enough to you, Volar has also implemented a [Take Over Mode](https://github.com/johnsoncodehk/volar/discussions/471#discussioncomment-1361669) that is more performant. You can enable it by the following steps:
-
-1. Disable the built-in TypeScript Extension
-    1) Run `Extensions: Show Built-in Extensions` from VSCode's command palette
-    2) Find `TypeScript and JavaScript Language Features`, right click and select `Disable (Workspace)`
-2. Reload the VSCode window by running `Developer: Reload Window` from the command palette.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vitejs.dev/config/).
-
-## Project Setup
+`.node-version` の Node.js で実行する。
 
 ```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
+npm ci
 npm run dev
 ```
-- Local: http://localhost:3000/
-- Network: use `--host` to expose
 
-### Type-Check, Compile and Minify for Production
+## 公開前の確認
 
 ```sh
+npx playwright install chromium
 npm run build
+npm test
 ```
 
-### Serve compiled code
+ビルド時に型チェックを行う。テストは dist を 127.0.0.1:4321 で配信し、外部通信をモックする。
+手動確認は `npm run preview`。開発・プレビュー画面のフォームは本番送信先につながる。
 
-```sh
-npm run serve
-```
-- Local: http://localhost:5050/
-- Network: use `--host` to expose
+## 更新箇所
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
+- 共通ナビ・メタ情報は `src/layouts/Layout.astro`、スタイルは `src/assets/main.css`。
+- Top は `src/pages/index.astro`。作品順とメイン画像は Cloudinary の raw/upload/artworks.json に従う。更新後は新しいブラウザセッションで確認する。画像サイズは `src/configs/cloudinary.json`、読み込みと拡大操作は `src/gallery.ts`。
+- Contact は `src/pages/contact.astro`。フォームの項目と ID は `src/configs/contact-form.json`。Google Apps Script 側と対応させる。
 
-```sh
-npm run test:unit
-```
+## 公開
 
-### Run End-to-End Tests with [Cypress](https://www.cypress.io/)
-
-```sh
-npm run build
-npm run test:e2e # or `npm run test:e2e:ci` for headless testing
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
-### Deploy
-
-```
-git remote add gh-pages git@github.com:studio4096/studio4096.github.io.git
-```
-
-```
-git subtree push --prefix dist gh-pages master
-```
-
+GitHub Actions が PR と source への push でビルドとテストを実行する。
+source への push が成功すると dist を main に反映し、GitHub Pages で www.studio4096.com に公開する。

@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout>
+  <div>
+    <section class="brand">
+      <picture><img alt="" /></picture>
+      <h1 lang="en">studio<br />4096</h1>
+    </section>
+    <article class="contents-media">
+      <ul class="artwork-list layout-grid"></ul>
+    </article>
+    <div class="preview" hidden></div>
+  </div>
+</Layout>
+
+<script>
+  import { initGallery } from '../gallery';
+
+  if (new URLSearchParams(location.search).get('p') === '/contact') {
+    location.replace('/contact/');
+  } else {
+    initGallery().catch(console.error);
+  }
+</script>

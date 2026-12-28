@@ -1,0 +1,36 @@
+---
+import 'ress/ress.css';
+import '../assets/main.css';
+
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>studio4096</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="canonical" href={url} />
+    <meta property="og:title" content="studio4096" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poiret+One:400|Raleway:200,300|Noto+Sans+JP:300,700" />
+  </head>
+  <body>
+    <div>
+      <header class="header">
+        <nav class="gnav">
+          <ul>
+            <li><a href="/">Top</a></li>
+            <li><a href="/contact/">Contact</a></li>
+          </ul>
+        </nav>
+      </header>
+      <main><slot /></main>
+    </div>
+  </body>
+</html>
