@@ -31,4 +31,5 @@ npm test
 ## 公開
 
 GitHub Actions が PR と source への push でビルドとテストを実行する。
-source への push が成功すると dist を main に反映し、GitHub Pages で www.studio4096.com に公開する。
+source への push でテストが成功すると、dist を GitHub Pages に直接公開する。
+公開元は GitHub Actions。独自ドメイン www.studio4096.com と HTTPS 強制は Pages 設定で管理する。
